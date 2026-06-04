@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HealthSQL — AI-Powered Health Query Assistant</title>
+  <meta name="description" content="Ask natural language questions about your health data and get instant SQL queries and results powered by Gemini AI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated background -->
+  <div class="bg-grid"></div>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="14" fill="url(#logoGrad)"/>
+            <path d="M8 14.5L11.5 18L19 10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="28" y2="28">
+                <stop offset="0%" stop-color="#6366f1"/>
+                <stop offset="100%" stop-color="#22d3ee"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <span>HealthSQL</span>
+        </div>
+        <p class="sidebar-tagline">AI-Powered Health Query Assistant</p>
+      </div>
+
+      <div class="sidebar-section">
+        <h3 class="sidebar-label">💡 Try These Questions</h3>
+        <div class="suggestions-list" id="suggestions">
+          <button class="suggestion-chip" data-q="How many calories did Logesh consume on 2025-07-01?">🔥 Calories on a specific day</button>
+          <button class="suggestion-chip" data-q="Show the total calories burned by each user per workout session">💪 Calories burned per workout</button>
+          <button class="suggestion-chip" data-q="What is the net calorie balance for all users?">⚖️ Net calorie balance</button>
+          <button class="suggestion-chip" data-q="Which users have achieved their weight goal?">🎯 Goal achievement</button>
+          <button class="suggestion-chip" data-q="What are the top 3 most logged food items?">🍽️ Most popular foods</button>
+          <button class="suggestion-chip" data-q="Show average heart rate for all users in the last 30 days">❤️ Heart rate trends</button>
+          <button class="suggestion-chip" data-q="Which users have not worked out in the last 7 days?">😴 Inactive users</button>
+          <button class="suggestion-chip" data-q="Show breakdown of meals by type for Logesh">📊 Meal breakdown</button>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h3 class="sidebar-label">🗄️ Database Schema</h3>
+        <div class="schema-list">
+          <div class="schema-item">
+            <span class="schema-table">USER</span>
+            <span class="schema-cols">UserID, Name, Email, DOB, Gender, Height</span>
+          </div>
+          <div class="schema-item">
+            <span class="schema-table">MEAL_LOG</span>
+            <span class="schema-cols">LogID, UserID, Timestamp, MealType</span>
+          </div>
+          <div class="schema-item">
+            <span class="schema-table">MEAL_DETAILS</span>
+            <span class="schema-cols">LogID, FoodID, Quantity</span>
+          </div>
+          <div class="schema-item">
+            <span class="schema-table">FOOD_ITEM</span>
+            <span class="schema-cols">FoodID, Name, Calories, Protein, Carbs, Fat</span>
+          </div>
+          <div class="schema-item">
+            <span class="schema-table">WORKOUT_SESSION</span>
+            <span class="schema-cols">SessionID, UserID, Date, TotalDuration</span>
+          </div>
+          <div class="schema-item">
+            <span class="schema-table">WORKOUT_TYPE</span>
+            <span class="schema-cols">TypeID, Name, Category, MET_Value</span>
+          </div>
+          <div class="schema-item">
+            <span class="schema-table">SESSION_DETAILS</span>
+            <span class="schema-cols">SessionID, TypeID, Sets, Reps, Weight</span>
+          </div>
+          <div class="schema-item">
+            <span class="schema-table">BIOMETRIC_LOG</span>
+            <span class="schema-cols">MetricID, UserID, Date, Weight, HeartRate</span>
+          </div>
+          <div class="schema-item">
+            <span class="schema-table">GOAL</span>
+            <span class="schema-cols">GoalID, UserID, TargetType, TargetValue, Deadline</span>
+          </div>
+          <div class="schema-item">
+            <span class="schema-table">DEVICE</span>
+            <span class="schema-cols">DeviceID, UserID, DeviceName, LastSync</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="db-status">
+          <span class="status-dot"></span>
+          <span>health_mgmt · MySQL</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="chat-area">
+      <div class="chat-header">
+        <div class="chat-header-left">
+          <button class="menu-btn" id="menuBtn" aria-label="Toggle sidebar">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+              <rect y="3" width="20" height="2" rx="1"/>
+              <rect y="9" width="20" height="2" rx="1"/>
+              <rect y="15" width="20" height="2" rx="1"/>
+            </svg>
+          </button>
+          <div>
+            <h1 class="chat-title">Health Query Assistant</h1>
+            <p class="chat-subtitle">Ask anything about your health data — I'll write the SQL</p>
+          </div>
+        </div>
+        <div class="header-badge">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <circle cx="7" cy="7" r="7" fill="#6366f1"/>
+            <text x="7" y="10" text-anchor="middle" fill="white" font-size="8" font-family="Inter">G</text>
+          </svg>
+          Gemini AI
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div class="messages-container" id="messages">
+        <!-- Welcome message -->
+        <div class="welcome-screen" id="welcomeScreen">
+          <div class="welcome-icon">
+            <svg width="56" height="56" viewBox="0 0 56 56" fill="none">
+              <circle cx="28" cy="28" r="28" fill="url(#wGrad)"/>
+              <path d="M16 32l8-10 6 7 5-6 5 7" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="20" cy="22" r="2.5" fill="white" opacity="0.8"/>
+              <defs>
+                <linearGradient id="wGrad" x1="0" y1="0" x2="56" y2="56">
+                  <stop offset="0%" stop-color="#6366f1"/>
+                  <stop offset="100%" stop-color="#22d3ee"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <h2>What do you want to know about your health?</h2>
+          <p>Ask in plain English — I'll generate the SQL query, run it against your <code>health_mgmt</code> database, and show you the results.</p>
+          <div class="welcome-pills">
+            <span class="pill">🔥 Calorie tracking</span>
+            <span class="pill">💪 Workout analysis</span>
+            <span class="pill">🎯 Goal progress</span>
+            <span class="pill">❤️ Biometrics</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input Area -->
+      <div class="input-area">
+        <div class="input-wrapper">
+          <textarea
+            id="userInput"
+            placeholder="Ask me anything… e.g. 'How many calories did I consume this week?'"
+            rows="1"
+            aria-label="Health question input"
+          ></textarea>
+          <button class="send-btn" id="sendBtn" aria-label="Send question">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M3 10L17 10M17 10L11 4M17 10L11 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+        <p class="input-hint">Press <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line</p>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
